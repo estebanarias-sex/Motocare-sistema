@@ -132,4 +132,4 @@ BEGIN
     COMMIT;
 END //
 
-DELIMITER ;[cite: 1]
+DELIMITER ;
