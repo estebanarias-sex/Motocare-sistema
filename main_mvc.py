@@ -50,19 +50,15 @@ class MotoCareApp(tk.Tk):
 
     def _set_icon(self) -> None:
         base_dir = Path(__file__).resolve().parent
-        for rel in ("assets/motocare.ico", "assets/motocare.png"):
-            icon_file = base_dir / rel
-            if icon_file.exists():
-                try:
-                    if icon_file.suffix.lower() == ".ico":
-                        self.iconbitmap(str(icon_file))
-                    else:
-                        img = tk.PhotoImage(file=str(icon_file))
-                        self.iconphoto(False, img)
-                        self._icon_img = img
-                    break
-                except Exception:
-                    pass
+        icon_file = base_dir / "assets" / "motocare.png"
+        if icon_file.exists():
+            try:
+                from PIL import Image, ImageTk
+                img = ImageTk.PhotoImage(Image.open(icon_file).resize((32, 32)))
+                self.iconphoto(True, img)
+                self._icon_img = img
+            except Exception as e:
+                print(f"No se pudo cargar el ícono: {e}")
 
     def _verify_database(self) -> bool:
         try:
