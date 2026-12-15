@@ -290,3 +290,261 @@ class OrdenServicioController(BaseController):
             self.refrescar_tabla()
         except Exception as exc:
             self.handle_error(exc, "Error al eliminar")
+class CiudadController(BaseController):
+    def __init__(self, model, view=None):
+        super().__init__(model, view)
+
+    def cargar_datos_iniciales(self):
+        self.refrescar_tabla()
+
+    def refrescar_tabla(self):
+        try:
+            rows = self.model.listar()
+            self._mostrar_filas(rows)
+        except Exception as exc:
+            self.handle_error(exc, "Error al listar ciudades")
+
+    def buscar(self, texto: str):
+        try:
+            rows = self.model.buscar(texto) if texto.strip() else self.model.listar()
+            self._mostrar_filas(rows)
+        except Exception as exc:
+            self.handle_error(exc, "Error en búsqueda")
+
+    def _mostrar_filas(self, rows: list[dict]):
+        cols = ["id_ciudad", "nombre"]
+        headings = {"id_ciudad": "ID", "nombre": "Ciudad"}
+        tuples = [(r["id_ciudad"], r["nombre"]) for r in rows]
+        self.view.populate_treeview(cols, headings, tuples)
+
+    def guardar(self, data: dict):
+        try:
+            id_val = data.get("id_ciudad", "").strip()
+            if id_val:
+                self.model.actualizar(int(id_val), data["nombre"])
+                self.view.show_info("Éxito", "Ciudad actualizada correctamente.")
+            else:
+                self.model.crear(data["nombre"])
+                self.view.show_info("Éxito", "Ciudad registrada correctamente.")
+            self.view.clear_fields()
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Validación / Base de datos")
+
+    def eliminar(self, id_str: str):
+        try:
+            if not id_str.strip():
+                self.view.show_warning("Atención", "Selecciona una ciudad de la tabla.")
+                return
+            if not self.view.confirm_delete("¿Deseas eliminar esta ciudad?"):
+                return
+            self.model.eliminar(int(id_str))
+            self.view.show_info("Éxito", "Ciudad eliminada.")
+            self.view.clear_fields()
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Error al eliminar")
+
+
+class MecanicoController(BaseController):
+    def __init__(self, model, view=None):
+        super().__init__(model, view)
+
+    def cargar_datos_iniciales(self):
+        self.refrescar_tabla()
+
+    def refrescar_tabla(self):
+        try:
+            rows = self.model.listar()
+            self._mostrar_filas(rows)
+        except Exception as exc:
+            self.handle_error(exc, "Error al listar mecánicos")
+
+    def buscar(self, texto: str):
+        try:
+            rows = self.model.buscar(texto) if texto.strip() else self.model.listar()
+            self._mostrar_filas(rows)
+        except Exception as exc:
+            self.handle_error(exc, "Error en búsqueda")
+
+    def _mostrar_filas(self, rows: list[dict]):
+        cols = ["id_mecanico", "nombre", "especialidad", "activo"]
+        headings = {
+            "id_mecanico": "ID",
+            "nombre": "Nombre",
+            "especialidad": "Especialidad",
+            "activo": "Activo",
+        }
+        tuples = [
+            (r["id_mecanico"], r["nombre"], r["especialidad"], "Sí" if r["activo"] else "No")
+            for r in rows
+        ]
+        self.view.populate_treeview(cols, headings, tuples)
+
+    def guardar(self, data: dict):
+        try:
+            id_val = data.get("id_mecanico", "").strip()
+            if id_val:
+                self.model.actualizar(int(id_val), data["nombre"], data["especialidad"], data["activo"])
+                self.view.show_info("Éxito", "Mecánico actualizado correctamente.")
+            else:
+                self.model.crear(data["nombre"], data["especialidad"], data["activo"])
+                self.view.show_info("Éxito", "Mecánico registrado correctamente.")
+            self.view.clear_fields()
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Validación / Base de datos")
+
+    def eliminar(self, id_str: str):
+        try:
+            if not id_str.strip():
+                self.view.show_warning("Atención", "Selecciona un mecánico de la tabla.")
+                return
+            if not self.view.confirm_delete("¿Deseas eliminar este mecánico?"):
+                return
+            self.model.eliminar(int(id_str))
+            self.view.show_info("Éxito", "Mecánico eliminado.")
+            self.view.clear_fields()
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Error al eliminar")
+
+
+class TipoServicioController(BaseController):
+    def __init__(self, model, view=None):
+        super().__init__(model, view)
+
+    def cargar_datos_iniciales(self):
+        self.refrescar_tabla()
+
+    def refrescar_tabla(self):
+        try:
+            rows = self.model.listar()
+            self._mostrar_filas(rows)
+        except Exception as exc:
+            self.handle_error(exc, "Error al listar tipos de servicio")
+
+    def buscar(self, texto: str):
+        try:
+            rows = self.model.buscar(texto) if texto.strip() else self.model.listar()
+            self._mostrar_filas(rows)
+        except Exception as exc:
+            self.handle_error(exc, "Error en búsqueda")
+
+    def _mostrar_filas(self, rows: list[dict]):
+        cols = ["id_tipo_servicio", "nombre", "precio_base"]
+        headings = {
+            "id_tipo_servicio": "ID",
+            "nombre": "Tipo de Servicio",
+            "precio_base": "Precio Base",
+        }
+        tuples = [(r["id_tipo_servicio"], r["nombre"], r["precio_base"]) for r in rows]
+        self.view.populate_treeview(cols, headings, tuples)
+
+    def guardar(self, data: dict):
+        try:
+            id_val = data.get("id_tipo_servicio", "").strip()
+            if id_val:
+                self.model.actualizar(int(id_val), data["nombre"], data["precio_base"])
+                self.view.show_info("Éxito", "Tipo de servicio actualizado correctamente.")
+            else:
+                self.model.crear(data["nombre"], data["precio_base"])
+                self.view.show_info("Éxito", "Tipo de servicio registrado correctamente.")
+            self.view.clear_fields()
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Validación / Base de datos")
+
+    def eliminar(self, id_str: str):
+        try:
+            if not id_str.strip():
+                self.view.show_warning("Atención", "Selecciona un tipo de servicio de la tabla.")
+                return
+            if not self.view.confirm_delete("¿Deseas eliminar este tipo de servicio?"):
+                return
+            self.model.eliminar(int(id_str))
+            self.view.show_info("Éxito", "Tipo de servicio eliminado.")
+            self.view.clear_fields()
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Error al eliminar")
+
+
+class DetalleMantenimientoController(BaseController):
+    def __init__(self, model, view=None):
+        super().__init__(model, view)
+
+    def cargar_datos_iniciales(self):
+        try:
+            self.view.set_combobox_options("id_orden", self.model.listar_ordenes())
+            self.view.set_combobox_options("id_tipo_servicio", self.model.listar_tipos_servicio())
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Error al cargar detalles")
+
+    def refrescar_tabla(self):
+        try:
+            rows = self.model.listar()
+            self._mostrar_filas(rows)
+        except Exception as exc:
+            self.handle_error(exc, "Error al listar detalles")
+
+    def buscar(self, texto: str):
+        try:
+            rows = self.model.buscar(texto) if texto.strip() else self.model.listar()
+            self._mostrar_filas(rows)
+        except Exception as exc:
+            self.handle_error(exc, "Error en búsqueda")
+
+    def _mostrar_filas(self, rows: list[dict]):
+        cols = ["id_detalle", "id_orden", "id_moto", "id_tipo_servicio", "tipo_servicio_nombre", "costo"]
+        headings = {
+            "id_detalle": "ID",
+            "id_orden": "Orden #",
+            "id_moto": "Moto",
+            "id_tipo_servicio": "ID Tipo",
+            "tipo_servicio_nombre": "Tipo de Servicio",
+            "costo": "Costo",
+        }
+        tuples = [
+            (
+                r["id_detalle"],
+                r["id_orden"],
+                r["id_moto"],
+                r["id_tipo_servicio"],
+                r["tipo_servicio_nombre"],
+                r["costo"],
+            )
+            for r in rows
+        ]
+        self.view.populate_treeview(cols, headings, tuples)
+
+    def guardar(self, data: dict):
+        try:
+            id_orden = self.view.get_combobox_id("id_orden")
+            id_tipo = self.view.get_combobox_id("id_tipo_servicio")
+            id_det = data.get("id_detalle", "").strip()
+            if id_det:
+                self.model.actualizar(id_det, id_orden, id_tipo, data["costo"])
+                self.view.show_info("Éxito", "Detalle actualizado correctamente.")
+            else:
+                self.model.crear(id_orden, id_tipo, data["costo"])
+                self.view.show_info("Éxito", "Detalle registrado correctamente.")
+            self.view.clear_fields()
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Validación / Base de datos")
+
+    def eliminar(self, id_str: str):
+        try:
+            if not id_str.strip():
+                self.view.show_warning("Atención", "Selecciona un detalle de la tabla.")
+                return
+            if not self.view.confirm_delete("¿Deseas eliminar este detalle?"):
+                return
+            self.model.eliminar(id_str)
+            self.view.show_info("Éxito", "Detalle eliminado.")
+            self.view.clear_fields()
+            self.refrescar_tabla()
+        except Exception as exc:
+            self.handle_error(exc, "Error al eliminar")

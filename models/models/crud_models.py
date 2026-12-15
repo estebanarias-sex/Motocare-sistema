@@ -231,3 +231,136 @@ class OrdenServicioRepository(BaseDbRepository):
         if not id_orden_str or not str(id_orden_str).strip().isdigit():
             raise ValueError("Selecciona una orden de servicio para eliminar.")
         self._call_proc("sp_EliminarOrdenServicio", (int(id_orden_str),))
+
+class CiudadRepository(BaseDbRepository):
+    def listar(self) -> list[dict]:
+        return self._call_proc("sp_ListarCiudades", fetch=True)
+
+    def buscar(self, texto: str) -> list[dict]:
+        return self._call_proc("sp_BuscarCiudades", (texto.strip(),), fetch=True)
+
+    def _validar(self, nombre: str):
+        if not nombre or not nombre.strip():
+            raise ValueError("El nombre de la ciudad es obligatorio.")
+
+    def crear(self, nombre: str):
+        self._validar(nombre)
+        self._call_proc("sp_InsertarCiudad", (nombre.strip(),))
+
+    def actualizar(self, id_ciudad: int, nombre: str):
+        if not id_ciudad:
+            raise ValueError("Selecciona una ciudad para actualizar.")
+        self._validar(nombre)
+        self._call_proc("sp_ActualizarCiudad", (int(id_ciudad), nombre.strip()))
+
+    def eliminar(self, id_ciudad: int):
+        if not id_ciudad:
+            raise ValueError("Selecciona una ciudad para eliminar.")
+        self._call_proc("sp_EliminarCiudad", (int(id_ciudad),))
+
+
+class MecanicoRepository(BaseDbRepository):
+    def listar(self) -> list[dict]:
+        return self._call_proc("sp_ListarMecanicos", fetch=True)
+
+    def buscar(self, texto: str) -> list[dict]:
+        return self._call_proc("sp_BuscarMecanicos", (texto.strip(),), fetch=True)
+
+    def _validar(self, nombre: str, especialidad: str):
+        if not nombre or not nombre.strip():
+            raise ValueError("El nombre del mecánico es obligatorio.")
+        if not especialidad or not especialidad.strip():
+            raise ValueError("La especialidad del mecánico es obligatoria.")
+
+    def crear(self, nombre: str, especialidad: str, activo: bool):
+        self._validar(nombre, especialidad)
+        self._call_proc("sp_InsertarMecanico", (nombre.strip(), especialidad.strip(), bool(activo)))
+
+    def actualizar(self, id_mecanico: int, nombre: str, especialidad: str, activo: bool):
+        if not id_mecanico:
+            raise ValueError("Selecciona un mecánico para actualizar.")
+        self._validar(nombre, especialidad)
+        self._call_proc("sp_ActualizarMecanico", (int(id_mecanico), nombre.strip(), especialidad.strip(), bool(activo)))
+
+    def eliminar(self, id_mecanico: int):
+        if not id_mecanico:
+            raise ValueError("Selecciona un mecánico para eliminar.")
+        self._call_proc("sp_EliminarMecanico", (int(id_mecanico),))
+
+
+class TipoServicioRepository(BaseDbRepository):
+    def listar(self) -> list[dict]:
+        return self._call_proc("sp_ListarTiposServicio", fetch=True)
+
+    def buscar(self, texto: str) -> list[dict]:
+        return self._call_proc("sp_BuscarTiposServicio", (texto.strip(),), fetch=True)
+
+    def _validar(self, nombre: str, precio_base_str: str):
+        if not nombre or not nombre.strip():
+            raise ValueError("El nombre del tipo de servicio es obligatorio.")
+        try:
+            precio = float(str(precio_base_str).strip())
+            if precio <= 0:
+                raise ValueError
+        except ValueError:
+            raise ValueError("El precio base debe ser un número mayor a 0.")
+        return round(precio, 2)
+
+    def crear(self, nombre: str, precio_base_str: str):
+        precio = self._validar(nombre, precio_base_str)
+        self._call_proc("sp_InsertarTipoServicio", (nombre.strip(), precio))
+
+    def actualizar(self, id_tipo_servicio: int, nombre: str, precio_base_str: str):
+        if not id_tipo_servicio:
+            raise ValueError("Selecciona un tipo de servicio para actualizar.")
+        precio = self._validar(nombre, precio_base_str)
+        self._call_proc("sp_ActualizarTipoServicio", (int(id_tipo_servicio), nombre.strip(), precio))
+
+    def eliminar(self, id_tipo_servicio: int):
+        if not id_tipo_servicio:
+            raise ValueError("Selecciona un tipo de servicio para eliminar.")
+        self._call_proc("sp_EliminarTipoServicio", (int(id_tipo_servicio),))
+
+
+class DetalleMantenimientoRepository(BaseDbRepository):
+    def listar_ordenes(self) -> list[tuple[int, str]]:
+        rows = self._call_proc("sp_ListarOrdenesServicio", fetch=True)
+        return [(r["id_orden"], f"Orden #{r['id_orden']} ({r['id_moto']})") for r in rows]
+
+    def listar_tipos_servicio(self) -> list[tuple[int, str]]:
+        rows = self._call_proc("sp_ListarTiposServicio", fetch=True)
+        return [(r["id_tipo_servicio"], f"{r['nombre']} (${r['precio_base']})") for r in rows]
+
+    def listar(self) -> list[dict]:
+        return self._call_proc("sp_ListarDetalleMantenimientos", fetch=True)
+
+    def buscar(self, texto: str) -> list[dict]:
+        return self._call_proc("sp_BuscarDetalleMantenimientos", (texto.strip(),), fetch=True)
+
+    def _validar(self, id_orden: object, id_tipo_servicio: object, costo_str: str):
+        if not id_orden:
+            raise ValueError("Debes seleccionar una orden de servicio.")
+        if not id_tipo_servicio:
+            raise ValueError("Debes seleccionar un tipo de servicio.")
+        try:
+            costo = float(str(costo_str).strip())
+            if costo <= 0:
+                raise ValueError
+        except ValueError:
+            raise ValueError("El costo debe ser un número mayor a 0.")
+        return int(id_orden), int(id_tipo_servicio), round(costo, 2)
+
+    def crear(self, id_orden: object, id_tipo_servicio: object, costo_str: str):
+        orden_id, tipo_id, costo = self._validar(id_orden, id_tipo_servicio, costo_str)
+        self._call_proc("sp_InsertarDetalleMantenimiento", (orden_id, tipo_id, costo))
+
+    def actualizar(self, id_detalle_str: str, id_orden: object, id_tipo_servicio: object, costo_str: str):
+        if not id_detalle_str or not str(id_detalle_str).strip().isdigit():
+            raise ValueError("Selecciona un detalle para actualizar.")
+        orden_id, tipo_id, costo = self._validar(id_orden, id_tipo_servicio, costo_str)
+        self._call_proc("sp_ActualizarDetalleMantenimiento", (int(id_detalle_str), orden_id, tipo_id, costo))
+
+    def eliminar(self, id_detalle_str: str):
+        if not id_detalle_str or not str(id_detalle_str).strip().isdigit():
+            raise ValueError("Selecciona un detalle para eliminar.")
+        self._call_proc("sp_EliminarDetalleMantenimiento", (int(id_detalle_str),))

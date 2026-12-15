@@ -154,3 +154,158 @@ BEGIN
 END //
 
 DELIMITER ;
+
+USE motocare_db;
+DELIMITER //
+
+-- Ciudades
+CREATE PROCEDURE sp_BuscarCiudades(IN p_texto VARCHAR(80))
+BEGIN
+    SELECT id_ciudad, nombre
+    FROM ciudades
+    WHERE nombre LIKE CONCAT('%', p_texto, '%')
+    ORDER BY nombre;
+END //
+
+CREATE PROCEDURE sp_InsertarCiudad(IN p_nombre VARCHAR(80))
+BEGIN
+    INSERT INTO ciudades (nombre) VALUES (p_nombre);
+END //
+
+CREATE PROCEDURE sp_ActualizarCiudad(IN p_id_ciudad INT, IN p_nombre VARCHAR(80))
+BEGIN
+    UPDATE ciudades SET nombre = p_nombre WHERE id_ciudad = p_id_ciudad;
+END //
+
+CREATE PROCEDURE sp_EliminarCiudad(IN p_id_ciudad INT)
+BEGIN
+    DELETE FROM ciudades WHERE id_ciudad = p_id_ciudad;
+END //
+
+-- Mecánicos
+CREATE PROCEDURE sp_BuscarMecanicos(IN p_texto VARCHAR(100))
+BEGIN
+    SELECT id_mecanico, nombre, especialidad, activo
+    FROM mecanicos
+    WHERE nombre LIKE CONCAT('%', p_texto, '%')
+       OR especialidad LIKE CONCAT('%', p_texto, '%')
+    ORDER BY id_mecanico;
+END //
+
+CREATE PROCEDURE sp_InsertarMecanico(
+    IN p_nombre VARCHAR(100),
+    IN p_especialidad VARCHAR(80),
+    IN p_activo BOOLEAN
+)
+BEGIN
+    INSERT INTO mecanicos (nombre, especialidad, activo)
+    VALUES (p_nombre, p_especialidad, p_activo);
+END //
+
+CREATE PROCEDURE sp_ActualizarMecanico(
+    IN p_id_mecanico INT,
+    IN p_nombre VARCHAR(100),
+    IN p_especialidad VARCHAR(80),
+    IN p_activo BOOLEAN
+)
+BEGIN
+    UPDATE mecanicos
+    SET nombre = p_nombre,
+        especialidad = p_especialidad,
+        activo = p_activo
+    WHERE id_mecanico = p_id_mecanico;
+END //
+
+CREATE PROCEDURE sp_EliminarMecanico(IN p_id_mecanico INT)
+BEGIN
+    DELETE FROM mecanicos WHERE id_mecanico = p_id_mecanico;
+END //
+
+-- Tipos de servicio
+CREATE PROCEDURE sp_BuscarTiposServicio(IN p_texto VARCHAR(100))
+BEGIN
+    SELECT id_tipo_servicio, nombre, precio_base
+    FROM tipos_servicio
+    WHERE nombre LIKE CONCAT('%', p_texto, '%')
+    ORDER BY id_tipo_servicio;
+END //
+
+CREATE PROCEDURE sp_InsertarTipoServicio(
+    IN p_nombre VARCHAR(100),
+    IN p_precio_base DECIMAL(10, 2)
+)
+BEGIN
+    INSERT INTO tipos_servicio (nombre, precio_base)
+    VALUES (p_nombre, p_precio_base);
+END //
+
+CREATE PROCEDURE sp_ActualizarTipoServicio(
+    IN p_id_tipo_servicio INT,
+    IN p_nombre VARCHAR(100),
+    IN p_precio_base DECIMAL(10, 2)
+)
+BEGIN
+    UPDATE tipos_servicio
+    SET nombre = p_nombre,
+        precio_base = p_precio_base
+    WHERE id_tipo_servicio = p_id_tipo_servicio;
+END //
+
+CREATE PROCEDURE sp_EliminarTipoServicio(IN p_id_tipo_servicio INT)
+BEGIN
+    DELETE FROM tipos_servicio WHERE id_tipo_servicio = p_id_tipo_servicio;
+END //
+
+-- Detalle de mantenimientos
+CREATE PROCEDURE sp_ListarDetalleMantenimientos()
+BEGIN
+    SELECT d.id_detalle, d.id_orden, o.id_moto, d.id_tipo_servicio,
+           t.nombre AS tipo_servicio_nombre, d.costo
+    FROM detalle_mantenimientos d
+    INNER JOIN ordenes_servicio o ON d.id_orden = o.id_orden
+    INNER JOIN tipos_servicio t ON d.id_tipo_servicio = t.id_tipo_servicio
+    ORDER BY d.id_detalle DESC;
+END //
+
+CREATE PROCEDURE sp_BuscarDetalleMantenimientos(IN p_texto VARCHAR(100))
+BEGIN
+    SELECT d.id_detalle, d.id_orden, o.id_moto, d.id_tipo_servicio,
+           t.nombre AS tipo_servicio_nombre, d.costo
+    FROM detalle_mantenimientos d
+    INNER JOIN ordenes_servicio o ON d.id_orden = o.id_orden
+    INNER JOIN tipos_servicio t ON d.id_tipo_servicio = t.id_tipo_servicio
+    WHERE CAST(d.id_orden AS CHAR) LIKE CONCAT('%', p_texto, '%')
+       OR o.id_moto LIKE CONCAT('%', p_texto, '%')
+       OR t.nombre LIKE CONCAT('%', p_texto, '%');
+END //
+
+CREATE PROCEDURE sp_InsertarDetalleMantenimiento(
+    IN p_id_orden INT,
+    IN p_id_tipo_servicio INT,
+    IN p_costo DECIMAL(10, 2)
+)
+BEGIN
+    INSERT INTO detalle_mantenimientos (id_orden, id_tipo_servicio, costo)
+    VALUES (p_id_orden, p_id_tipo_servicio, p_costo);
+END //
+
+CREATE PROCEDURE sp_ActualizarDetalleMantenimiento(
+    IN p_id_detalle INT,
+    IN p_id_orden INT,
+    IN p_id_tipo_servicio INT,
+    IN p_costo DECIMAL(10, 2)
+)
+BEGIN
+    UPDATE detalle_mantenimientos
+    SET id_orden = p_id_orden,
+        id_tipo_servicio = p_id_tipo_servicio,
+        costo = p_costo
+    WHERE id_detalle = p_id_detalle;
+END //
+
+CREATE PROCEDURE sp_EliminarDetalleMantenimiento(IN p_id_detalle INT)
+BEGIN
+    DELETE FROM detalle_mantenimientos WHERE id_detalle = p_id_detalle;
+END //
+
+DELIMITER ;

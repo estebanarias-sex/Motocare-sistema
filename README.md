@@ -1,37 +1,45 @@
-# MotoCare — Sistema de Gestión de Motocicletas
+# MotoCare — Sistema de Gestión de Mantenimiento de Motocicletas (MVC)
 
-**MotoCare** es un sistema de gestión para taller y registro de motocicletas desarrollado en **Python** con **Programación Orientada a Objetos (POO)**, arquitectura **Modelo-Vista-Controlador (MVC)** y conexión a **MySQL** (`motocare_db`) mediante procedimientos almacenados.
+Aplicación de escritorio desarrollada en **Python** bajo el patrón arquitectónico **Modelo-Vista-Controlador (MVC)** con interfaz gráfica en **Tkinter** y **Pillow**, conectada a una base de datos **MySQL (`motocare_db`)** mediante procedimientos almacenados, transacciones atómicas (`COMMIT` / `ROLLBACK`), control de acceso por roles y exportación de reportes en **PDF** y **Excel**.
 
-Incluye la aplicación gráfica principal en **Tkinter** con arquitectura **MVC** (`main_mvc.py`), pestañas (`Notebook`), operaciones CRUD, `Combobox` cargados desde la base de datos y manejo de imágenes con **Pillow**, además de la aplicación por consola (`main_consola.py`).
+---
 
 ## Estructura del Proyecto
 
-- `main_mvc.py`: punto de entrada de la interfaz gráfica MVC con Tkinter y Pillow.
-- `main_consola.py`: punto de entrada de la aplicación por consola.
-- `config.py`: carga de variables de entorno y parámetros de configuración.
-- `controllers/`: clase base (`base_controller.py`) y controladores de módulos (`crud_controllers.py`, `motocicleta_controller.py`).
-- `models/`: conexión a MySQL (`database.py`), entidades (`entities.py`), modelos base/específicos y repositorios/validaciones (`crud_models.py`).
-- `views/`: clase base (`base_view.py`), vistas CRUD en Tkinter (`crud_views.py`) y vista de consola (`console_view.py`).
-- `utils/`: utilidades (incluyendo manejo de imágenes con Pillow) y excepciones de validación.
-- `sql/`: scripts y procedimientos almacenados para `motocare_db`.
-- `assets/`: ícono de la aplicación (`motocare.png` / `.ico`) y carpeta `imagenes/` con imágenes de ejemplo y cargadas desde la app.
-- `MANUAL_USUARIO.md`: manual de usuario con capturas de pantalla y solución de errores frecuentes.
-- `.env.example`: plantilla de variables de entorno (el archivo `.env` real se excluye con `.gitignore`).
-- `requirements.txt`: dependencias del proyecto (`mysql-connector-python`, `python-dotenv`, `pillow`).
-
-## Nota sobre la capa Modelo
-
-Para esta entrega se reutilizó la lógica y reglas de validación del Modelo y se adaptó el acceso a datos para centralizar la ejecución de procedimientos almacenados mediante `Database.execute_proc`, incorporando los métodos requeridos por las vistas y controladores de la interfaz gráfica.
-
-## Requisitos Previos
-
-- **Python 3.10+** (con `tkinter` habilitado).
-- **MySQL / MariaDB** (por ejemplo, mediante XAMPP/phpMyAdmin o servidor local) con la base de datos `motocare_db` y sus procedimientos almacenados creados.
-- **Git** para clonar y actualizar el repositorio.
-
-## Instalación
-
-1. **Clonar el repositorio:**
-   ```bash
-   git clone [https://github.com/estebanarias-sex/Motocare-sistema.git](https://github.com/estebanarias-sex/Motocare-sistema.git)
-   cd Motocare-sistema
+```text
+MotoCare/
+├── assets/
+│   ├── motocare.png               # Ícono principal y logotipo de reportes PDF
+│   └── imagenes/                  # Fotografías de motocicletas cargadas desde la app
+├── controllers/
+│   ├── base_controller.py         # Controlador base con manejo centralizado de errores
+│   ├── crud_controllers.py        # Controladores de los 7 módulos/tablas
+│   └── maestro_detalle_controller.py  # Controlador maestro-detalle, consulta por fechas y exportación
+├── ejemplos/                      # Archivos PDF y Excel de muestra generados por el sistema
+├── models/
+│   ├── auth_models.py             # Autenticación y verificación PBKDF2-HMAC-SHA256
+│   ├── crud_models.py             # Repositorios y validaciones de negocio de las 7 tablas
+│   ├── database.py                # Conexión MySQL, execute_proc y execute_transaction
+│   └── maestro_detalle_models.py  # Lógica transaccional maestro-detalle y cálculo de totales
+├── sql/
+│   ├── 01_schema.sql              # Creación de base de datos y 7 tablas relacionales
+│   ├── 02_seed_data.sql           # Datos iniciales de prueba
+│   ├── 03_stored_procedures.sql   # Procedimientos almacenados base
+│   ├── 04_procedimientos_mvc.sql  # Procedimientos CRUD completos para los 7 módulos
+│   └── 05_producto_mvc.sql        # Tabla usuarios, login, maestro-detalle y consulta por fechas
+├── utils/
+│   ├── image_helper.py            # Copia y redimensionamiento de imágenes con Pillow
+│   └── report_exporter.py         # Generación de comprobantes PDF (fpdf2) y Excel (openpyxl)
+├── views/
+│   ├── base_view.py               # Vista base con helpers de Treeview, Combobox y mensajes
+│   ├── crud_views.py              # Vistas de los 7 módulos CRUD
+│   ├── login_view.py              # Ventana de inicio de sesión previa a la aplicación
+│   └── maestro_detalle_view.py    # Vista de registro maestro-detalle y consulta por fechas
+├── .env.example                   # Plantilla de variables de entorno de conexión
+├── .gitignore                     # Exclusión de .env, .venv y archivos temporales
+├── config.py                      # Lectura de variables de entorno
+├── crear_usuarios_demo.py         # Script de creación de usuarios de prueba con PBKDF2 + sal
+├── main_mvc.py                    # Punto de entrada principal de la aplicación
+├── MANUAL_USUARIO.md              # Guía de uso paso a paso
+├── README.md                      # Documentación del proyecto
+└── requirements.txt               # Dependencias de Python

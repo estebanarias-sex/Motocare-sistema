@@ -316,3 +316,291 @@ class OrdenesServicioView(BaseView):
 
     def _on_search(self):
         self.controller.buscar(self.search_entry.get())
+class CiudadesView(BaseView):
+    def __init__(self, parent, controller=None):
+        super().__init__(parent, controller)
+        self._build_ui()
+
+    def _build_ui(self):
+        form = ttk.LabelFrame(self, text="Datos de la Ciudad", padding=10)
+        form.pack(fill=tk.X, pady=(0, 8))
+
+        ttk.Label(form, text="ID:").grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
+        self.entries["id_ciudad"] = ttk.Entry(form, width=10, state="readonly")
+        self.entries["id_ciudad"].grid(row=0, column=1, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Label(form, text="Nombre:").grid(row=0, column=2, sticky=tk.W, padx=4, pady=4)
+        self.entries["nombre"] = ttk.Entry(form, width=30)
+        self.entries["nombre"].grid(row=0, column=3, sticky=tk.W, padx=4, pady=4)
+
+        btns = ttk.Frame(self)
+        btns.pack(fill=tk.X, pady=4)
+        ttk.Button(btns, text="Guardar", command=self._on_save).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="Eliminar", command=self._on_delete).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="Limpiar", command=self.clear_fields).pack(side=tk.LEFT, padx=3)
+
+        ttk.Label(btns, text="Buscar:").pack(side=tk.LEFT, padx=(18, 4))
+        self.search_entry = ttk.Entry(btns, width=24)
+        self.search_entry.pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Buscar", command=self._on_search).pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Ver todos", command=lambda: self.controller.refrescar_tabla()).pack(side=tk.LEFT, padx=2)
+
+        self.tree = ttk.Treeview(self, height=12)
+        self.tree.pack(fill=tk.BOTH, expand=True, pady=(6, 0))
+        self.tree.bind("<<TreeviewSelect>>", self._on_row_select)
+
+    def clear_fields(self):
+        self.entries["id_ciudad"].config(state="normal")
+        super().clear_fields()
+        self.entries["id_ciudad"].config(state="readonly")
+
+    def _on_row_select(self, _event):
+        vals = self.get_selected_row_values()
+        if not vals or len(vals) < 2:
+            return
+        self.entries["id_ciudad"].config(state="normal")
+        self.entries["id_ciudad"].delete(0, tk.END)
+        self.entries["id_ciudad"].insert(0, vals[0])
+        self.entries["id_ciudad"].config(state="readonly")
+
+        self.entries["nombre"].delete(0, tk.END)
+        self.entries["nombre"].insert(0, vals[1])
+
+    def _on_save(self):
+        data = {
+            "id_ciudad": self.entries["id_ciudad"].get(),
+            "nombre": self.entries["nombre"].get(),
+        }
+        self.controller.guardar(data)
+
+    def _on_delete(self):
+        self.controller.eliminar(self.entries["id_ciudad"].get())
+
+    def _on_search(self):
+        self.controller.buscar(self.search_entry.get())
+
+
+class MecanicosView(BaseView):
+    def __init__(self, parent, controller=None):
+        super().__init__(parent, controller)
+        self.activo_var = tk.BooleanVar(value=True)
+        self._build_ui()
+
+    def _build_ui(self):
+        form = ttk.LabelFrame(self, text="Datos del Mecánico", padding=10)
+        form.pack(fill=tk.X, pady=(0, 8))
+
+        ttk.Label(form, text="ID:").grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
+        self.entries["id_mecanico"] = ttk.Entry(form, width=10, state="readonly")
+        self.entries["id_mecanico"].grid(row=0, column=1, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Label(form, text="Nombre:").grid(row=0, column=2, sticky=tk.W, padx=4, pady=4)
+        self.entries["nombre"] = ttk.Entry(form, width=28)
+        self.entries["nombre"].grid(row=0, column=3, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Label(form, text="Especialidad:").grid(row=1, column=0, sticky=tk.W, padx=4, pady=4)
+        self.entries["especialidad"] = ttk.Entry(form, width=28)
+        self.entries["especialidad"].grid(row=1, column=1, columnspan=2, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Checkbutton(form, text="Activo", variable=self.activo_var).grid(row=1, column=3, sticky=tk.W, padx=4, pady=4)
+
+        btns = ttk.Frame(self)
+        btns.pack(fill=tk.X, pady=4)
+        ttk.Button(btns, text="Guardar", command=self._on_save).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="Eliminar", command=self._on_delete).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="Limpiar", command=self.clear_fields).pack(side=tk.LEFT, padx=3)
+
+        ttk.Label(btns, text="Buscar:").pack(side=tk.LEFT, padx=(18, 4))
+        self.search_entry = ttk.Entry(btns, width=24)
+        self.search_entry.pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Buscar", command=self._on_search).pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Ver todos", command=lambda: self.controller.refrescar_tabla()).pack(side=tk.LEFT, padx=2)
+
+        self.tree = ttk.Treeview(self, height=12)
+        self.tree.pack(fill=tk.BOTH, expand=True, pady=(6, 0))
+        self.tree.bind("<<TreeviewSelect>>", self._on_row_select)
+
+    def clear_fields(self):
+        self.entries["id_mecanico"].config(state="normal")
+        super().clear_fields()
+        self.entries["id_mecanico"].config(state="readonly")
+        self.activo_var.set(True)
+
+    def _on_row_select(self, _event):
+        vals = self.get_selected_row_values()
+        if not vals or len(vals) < 4:
+            return
+        self.entries["id_mecanico"].config(state="normal")
+        self.entries["id_mecanico"].delete(0, tk.END)
+        self.entries["id_mecanico"].insert(0, vals[0])
+        self.entries["id_mecanico"].config(state="readonly")
+
+        self.entries["nombre"].delete(0, tk.END)
+        self.entries["nombre"].insert(0, vals[1])
+
+        self.entries["especialidad"].delete(0, tk.END)
+        self.entries["especialidad"].insert(0, vals[2])
+
+        self.activo_var.set(str(vals[3]).lower() in {"sí", "si", "true", "1"})
+
+    def _on_save(self):
+        data = {
+            "id_mecanico": self.entries["id_mecanico"].get(),
+            "nombre": self.entries["nombre"].get(),
+            "especialidad": self.entries["especialidad"].get(),
+            "activo": self.activo_var.get(),
+        }
+        self.controller.guardar(data)
+
+    def _on_delete(self):
+        self.controller.eliminar(self.entries["id_mecanico"].get())
+
+    def _on_search(self):
+        self.controller.buscar(self.search_entry.get())
+
+
+class TiposServicioView(BaseView):
+    def __init__(self, parent, controller=None):
+        super().__init__(parent, controller)
+        self._build_ui()
+
+    def _build_ui(self):
+        form = ttk.LabelFrame(self, text="Datos del Tipo de Servicio", padding=10)
+        form.pack(fill=tk.X, pady=(0, 8))
+
+        ttk.Label(form, text="ID:").grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
+        self.entries["id_tipo_servicio"] = ttk.Entry(form, width=10, state="readonly")
+        self.entries["id_tipo_servicio"].grid(row=0, column=1, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Label(form, text="Nombre:").grid(row=0, column=2, sticky=tk.W, padx=4, pady=4)
+        self.entries["nombre"] = ttk.Entry(form, width=28)
+        self.entries["nombre"].grid(row=0, column=3, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Label(form, text="Precio Base:").grid(row=1, column=0, sticky=tk.W, padx=4, pady=4)
+        self.entries["precio_base"] = ttk.Entry(form, width=18)
+        self.entries["precio_base"].grid(row=1, column=1, sticky=tk.W, padx=4, pady=4)
+
+        btns = ttk.Frame(self)
+        btns.pack(fill=tk.X, pady=4)
+        ttk.Button(btns, text="Guardar", command=self._on_save).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="Eliminar", command=self._on_delete).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="Limpiar", command=self.clear_fields).pack(side=tk.LEFT, padx=3)
+
+        ttk.Label(btns, text="Buscar:").pack(side=tk.LEFT, padx=(18, 4))
+        self.search_entry = ttk.Entry(btns, width=24)
+        self.search_entry.pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Buscar", command=self._on_search).pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Ver todos", command=lambda: self.controller.refrescar_tabla()).pack(side=tk.LEFT, padx=2)
+
+        self.tree = ttk.Treeview(self, height=12)
+        self.tree.pack(fill=tk.BOTH, expand=True, pady=(6, 0))
+        self.tree.bind("<<TreeviewSelect>>", self._on_row_select)
+
+    def clear_fields(self):
+        self.entries["id_tipo_servicio"].config(state="normal")
+        super().clear_fields()
+        self.entries["id_tipo_servicio"].config(state="readonly")
+
+    def _on_row_select(self, _event):
+        vals = self.get_selected_row_values()
+        if not vals or len(vals) < 3:
+            return
+        self.entries["id_tipo_servicio"].config(state="normal")
+        self.entries["id_tipo_servicio"].delete(0, tk.END)
+        self.entries["id_tipo_servicio"].insert(0, vals[0])
+        self.entries["id_tipo_servicio"].config(state="readonly")
+
+        self.entries["nombre"].delete(0, tk.END)
+        self.entries["nombre"].insert(0, vals[1])
+
+        self.entries["precio_base"].delete(0, tk.END)
+        self.entries["precio_base"].insert(0, vals[2])
+
+    def _on_save(self):
+        data = {
+            "id_tipo_servicio": self.entries["id_tipo_servicio"].get(),
+            "nombre": self.entries["nombre"].get(),
+            "precio_base": self.entries["precio_base"].get(),
+        }
+        self.controller.guardar(data)
+
+    def _on_delete(self):
+        self.controller.eliminar(self.entries["id_tipo_servicio"].get())
+
+    def _on_search(self):
+        self.controller.buscar(self.search_entry.get())
+
+
+class DetalleMantenimientoView(BaseView):
+    def __init__(self, parent, controller=None):
+        super().__init__(parent, controller)
+        self._build_ui()
+
+    def _build_ui(self):
+        form = ttk.LabelFrame(self, text="Detalle de Mantenimiento", padding=10)
+        form.pack(fill=tk.X, pady=(0, 8))
+
+        ttk.Label(form, text="ID Detalle:").grid(row=0, column=0, sticky=tk.W, padx=4, pady=4)
+        self.entries["id_detalle"] = ttk.Entry(form, width=10, state="readonly")
+        self.entries["id_detalle"].grid(row=0, column=1, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Label(form, text="Orden:").grid(row=0, column=2, sticky=tk.W, padx=4, pady=4)
+        self.entries["id_orden"] = ttk.Combobox(form, width=26, state="readonly")
+        self.entries["id_orden"].grid(row=0, column=3, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Label(form, text="Tipo Servicio:").grid(row=1, column=0, sticky=tk.W, padx=4, pady=4)
+        self.entries["id_tipo_servicio"] = ttk.Combobox(form, width=28, state="readonly")
+        self.entries["id_tipo_servicio"].grid(row=1, column=1, columnspan=2, sticky=tk.W, padx=4, pady=4)
+
+        ttk.Label(form, text="Costo:").grid(row=1, column=3, sticky=tk.W, padx=4, pady=4)
+        self.entries["costo"] = ttk.Entry(form, width=16)
+        self.entries["costo"].grid(row=1, column=4, sticky=tk.W, padx=4, pady=4)
+
+        btns = ttk.Frame(self)
+        btns.pack(fill=tk.X, pady=4)
+        ttk.Button(btns, text="Guardar", command=self._on_save).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="Eliminar", command=self._on_delete).pack(side=tk.LEFT, padx=3)
+        ttk.Button(btns, text="Limpiar", command=self.clear_fields).pack(side=tk.LEFT, padx=3)
+
+        ttk.Label(btns, text="Buscar:").pack(side=tk.LEFT, padx=(18, 4))
+        self.search_entry = ttk.Entry(btns, width=24)
+        self.search_entry.pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Buscar", command=self._on_search).pack(side=tk.LEFT, padx=2)
+        ttk.Button(btns, text="Ver todos", command=lambda: self.controller.refrescar_tabla()).pack(side=tk.LEFT, padx=2)
+
+        self.tree = ttk.Treeview(self, height=12)
+        self.tree.pack(fill=tk.BOTH, expand=True, pady=(6, 0))
+        self.tree.bind("<<TreeviewSelect>>", self._on_row_select)
+
+    def clear_fields(self):
+        self.entries["id_detalle"].config(state="normal")
+        super().clear_fields()
+        self.entries["id_detalle"].config(state="readonly")
+
+    def _on_row_select(self, _event):
+        vals = self.get_selected_row_values()
+        if not vals or len(vals) < 6:
+            return
+        self.entries["id_detalle"].config(state="normal")
+        self.entries["id_detalle"].delete(0, tk.END)
+        self.entries["id_detalle"].insert(0, vals[0])
+        self.entries["id_detalle"].config(state="readonly")
+
+        self.set_combobox_by_id("id_orden", vals[1])
+        self.set_combobox_by_id("id_tipo_servicio", vals[3])
+
+        self.entries["costo"].delete(0, tk.END)
+        self.entries["costo"].insert(0, vals[5])
+
+    def _on_save(self):
+        data = {
+            "id_detalle": self.entries["id_detalle"].get(),
+            "costo": self.entries["costo"].get(),
+        }
+        self.controller.guardar(data)
+
+    def _on_delete(self):
+        self.controller.eliminar(self.entries["id_detalle"].get())
+
+    def _on_search(self):
+        self.controller.buscar(self.search_entry.get())
